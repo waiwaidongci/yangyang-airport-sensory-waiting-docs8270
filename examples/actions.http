@@ -318,3 +318,73 @@ Content-Type: application/json
     "stepfree": true
   }
 }
+
+###
+
+# 7. 答复抽查制签：Expected HTTP 200
+POST {{base}}/v1/actions/make-spot-batch
+Content-Type: application/json
+Idempotency-Key: spot-batch-west-1
+
+{
+  "batch_id": "west-morning-1",
+  "supervisor": "banzhang-1",
+  "min_comparisons": 4,
+  "max_worst_miss": 2,
+  "named_pairs": [[1, 2], [3, 4], [1, 5], [2, 6]],
+  "replies": [
+    {"question_id": "q-1", "answer_seq": 1, "issuable": true, "reason": "morning v7", "material_version": "mat-v7"},
+    {"question_id": "q-2", "answer_seq": 1, "issuable": false, "reason": "closure bulletin active", "material_version": "mat-v7"},
+    {"question_id": "q-3", "answer_seq": 2, "issuable": true, "reason": "morning v7", "material_version": "mat-v7"},
+    {"question_id": "q-4", "answer_seq": 1, "issuable": false, "reason": "closure bulletin active", "material_version": "mat-v7"},
+    {"question_id": "q-5", "answer_seq": 1, "issuable": true, "reason": "morning v7", "material_version": "mat-v7"},
+    {"question_id": "q-6", "answer_seq": 3, "issuable": true, "reason": "morning v7", "material_version": "mat-v7"}
+  ]
+}
+
+###
+
+# 8. 柜台登记现场抽到的签号（并发/重试只认第一次）
+POST {{base}}/v1/actions/register-spot-draw
+Content-Type: application/json
+
+{"batch_id": "west-morning-1", "supervisor": "banzhang-1", "ticket_number": 4}
+
+###
+
+# 9. 班长凭批号回读抽查报告
+POST {{base}}/v1/actions/read-spot-report
+Content-Type: application/json
+
+{"batch_id": "west-morning-1", "supervisor": "banzhang-1"}
+
+###
+
+# 10. 抽中答复的迟到复核
+POST {{base}}/v1/actions/record-spot-review
+Content-Type: application/json
+
+{"batch_id": "west-morning-1", "supervisor": "banzhang-1", "position": 2, "outcome": "passed", "note": "rechecked against current bulletin"}
+
+###
+
+# 11. 复核通过后，过当下资料与权限检查再签发
+POST {{base}}/v1/actions/publish-spot-material
+Content-Type: application/json
+
+{"material_version": "mat-v8"}
+
+###
+
+POST {{base}}/v1/actions/issue-spot-guide
+Content-Type: application/json
+
+{
+  "batch_id": "west-morning-1",
+  "supervisor": "banzhang-1",
+  "position": 2,
+  "guide_id": "guide-west-2",
+  "current_material_version": "mat-v8",
+  "permission_ok": true,
+  "material_ok": true
+}

@@ -1,5 +1,5 @@
 """Wire each guide's actions through the same transactional operator interface."""
-from . import audiences, decisions, desk, index, releases
+from . import audiences, decisions, desk, index, releases, spotcheck
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     audiences.configure(db)
     index.configure(db)
     desk.configure(db)
+    spotcheck.configure(db)
 
 
 def stage(db, data):
@@ -42,5 +43,6 @@ ACTIONS = {
     "issue-evidence-copy": desk.issue,
     "withdraw-evidence-copy": desk.withdraw,
 }
+ACTIONS.update(spotcheck.ACTIONS)
 
-REPLAY_ACTIONS = set()
+REPLAY_ACTIONS = set(spotcheck.REPLAY_ACTIONS)
